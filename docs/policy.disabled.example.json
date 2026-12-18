@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "authorized": false,
+  "commercial_processing_approved": false,
+  "export_approved": false,
+  "campaign_id": "ejemplo",
+  "output_directory": "/ruta/privada/ejemplo",
+  "credential_sha256": null,
+  "valid_through": "2000-01-01",
+  "retention_days": 7,
+  "max_age_days": 90,
+  "model": "gemini-4-hydrogen",
+  "limits": {"max_queries_per_campaign": 5, "max_attempts": 1},
+  "corporate_domains": {"Empresa Ejemplo": ["example.org"]},
+  "institutional_domains": [],
+  "directory_domains": [],
+  "records": [
+    {
+      "source_id": "ficha-1",
+      "domain": "example.org",
+      "company_name": "Empresa Ejemplo",
+      "contact_name": "Alex Example",
+      "job_title": "Director",
+      "country": "CA",
+      "role_context": "Responsable de la dirección fiscal",
+      "verified_on": "2000-01-01",
+      "access": "INACCESSIBLE",
+      "work_email": null,
+      "phone": null,
+      "phone_kind": "UNKNOWN"
+    }
+  ]
+}

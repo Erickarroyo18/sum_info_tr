@@ -1,0 +1,14 @@
+# Entornos y cachés
+.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+# Entradas, exportaciones y decisiones privadas
+inputs/
+outputs/
+*.review-*.json
+*.report.json
+.env
+.env.*
+policy.json

@@ -285,6 +285,7 @@ class CampaignExecutionConfig:
     max_contacts_per_account: int
 
     output_fields: dict[str, str]
+    online_enrichment: dict | None = None
 
 
 def load_campaign_execution_config(campaign_path):
@@ -315,6 +316,7 @@ def load_campaign_execution_config(campaign_path):
         "postal_regions",
         "max_contacts_per_account",
         "output_fields",
+        "online_enrichment",
     }
 
     unknown_keys = set(data) - allowed_keys
@@ -422,6 +424,7 @@ def load_campaign_execution_config(campaign_path):
         postal_regions_path=postal_path,
         max_contacts_per_account=limit,
         output_fields=output_fields,
+        online_enrichment=data.get("online_enrichment"),
     )
 
 

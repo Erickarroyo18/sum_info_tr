@@ -1,0 +1,313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prospect-cleaner:EnrichmentResult:1.0",
+  "$defs": {
+    "Candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "identity_status": {
+          "enum": [
+            "CORROBORATED",
+            "AMBIGUOUS",
+            "CONFLICTING"
+          ],
+          "title": "Identity Status",
+          "type": "string"
+        },
+        "requires_manual_review": {
+          "const": true,
+          "default": true,
+          "title": "Requires Manual Review",
+          "type": "boolean"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "identity_status",
+        "fields"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "contact_name",
+            "job_title",
+            "country",
+            "email",
+            "phone"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "status": {
+          "enum": [
+            "FOUND",
+            "NOT_FOUND",
+            "UNVERIFIED",
+            "CONFLICTING",
+            "NON_OFFICIAL",
+            "OUTDATED",
+            "INVALID"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Source Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "field",
+        "value",
+        "status",
+        "source_ids"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_type": {
+          "enum": [
+            "OFFICIAL_CORPORATE",
+            "OFFICIAL_INSTITUTIONAL",
+            "NON_OFFICIAL",
+            "UNKNOWN",
+            "PERSONAL_EXCLUDED",
+            "INACCESSIBLE"
+          ],
+          "title": "Source Type",
+          "type": "string"
+        },
+        "retrieval_status": {
+          "enum": [
+            "SUCCESS",
+            "INACCESSIBLE",
+            "EXCLUDED"
+          ],
+          "title": "Retrieval Status",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "domain": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Domain"
+        },
+        "verified_on": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Verified On"
+        }
+      },
+      "required": [
+        "source_id",
+        "source_type",
+        "retrieval_status",
+        "domain",
+        "verified_on"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Metadata": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "enum": [
+            "gemini",
+            "simulation",
+            "local"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "model": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+          "title": "Model",
+          "type": "string"
+        },
+        "attempts": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "duration_ms": {
+          "minimum": 0,
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "total_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Total Tokens"
+        },
+        "executed_at": {
+          "format": "date-time",
+          "title": "Executed At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "model",
+        "attempts",
+        "duration_ms",
+        "total_tokens"
+      ],
+      "title": "Metadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "request_id": {
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+      "title": "Request Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "FOUND",
+        "PARTIAL",
+        "NOT_FOUND",
+        "AMBIGUOUS",
+        "REVIEW_REQUIRED",
+        "TIMEOUT",
+        "FAILED",
+        "BLOCKED",
+        "SKIPPED",
+        "RATE_LIMITED",
+        "BUDGET_EXCEEDED",
+        "INVALID_RESPONSE"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "contacts": {
+      "items": {
+        "$ref": "#/$defs/Candidate"
+      },
+      "maxItems": 3,
+      "title": "Contacts",
+      "type": "array"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "maxItems": 20,
+      "title": "Sources",
+      "type": "array"
+    },
+    "errors": {
+      "items": {
+        "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+        "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Errors",
+      "type": "array"
+    },
+    "metadata": {
+      "$ref": "#/$defs/Metadata"
+    }
+  },
+  "required": [
+    "request_id",
+    "status",
+    "metadata"
+  ],
+  "title": "EnrichmentResult",
+  "type": "object"
+}

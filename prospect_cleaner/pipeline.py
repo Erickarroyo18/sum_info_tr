@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+from pandas import DataFrame
+
 from .config import CampaignConfig
 from .io_utils import load_campaign_sources
 from .normalize import normalize_source
@@ -18,7 +20,7 @@ from .identity_resolution import (
 )
 
 from .matching import exclude_resolved_open_accounts
-from .contact_processing import process_contacts
+from .contact_processing import ContactProcessingResult, process_contacts
 
 from .job_title_scoring import (
     JobTitlePolicy,
@@ -26,10 +28,11 @@ from .job_title_scoring import (
 )
 
 from .lead_validation import (
+    LeadValidationResult,
     validate_against_active_leads,
 )
 
-from .lead_selection import select_leads
+from .lead_selection import LeadSelectionResult, select_leads
 
 from .lead_generation import (
     LeadOutputConfig,
@@ -244,6 +247,105 @@ def _write_campaign_report(path, report):
     return path
 
 
+@dataclass
+class _Evaluation:
+    processed: ContactProcessingResult
+    scored: DataFrame
+    validation: LeadValidationResult
+    selection: LeadSelectionResult
+    regions: dict
+    generation: LeadGenerationResult
+    complete: bool
+
+
+def _evaluate(contacts, identity_index, exclusion, job_title_policy, active_leads,
+              max_contacts_per_account, postal_regions, output_config, allow_unmatched_outside_campaign):
+    """Misma ruta de validación para originales, propuestas y decisiones."""
+    # =========================================
+    # 5. Resolución de identidad de Contacts
+    # =========================================
+
+    resolved_contacts = resolve_contacts(
+        contacts,
+        identity_index,
+    )
+
+    # =========================================
+    # 6. Procesamiento de Contacts
+    # =========================================
+
+    contact_result = process_contacts(
+        exclusion.accounts,
+        resolved_contacts,
+    )
+
+    # =========================================
+    # 7. Calificación por Job Title
+    # =========================================
+
+    scored_contacts = score_contacts(
+        contact_result.contacts,
+        job_title_policy,
+    )
+
+    # =========================================
+    # 8. Validación contra Active Leads
+    # =========================================
+
+    validation = validate_against_active_leads(
+        scored_contacts,
+        active_leads,
+    )
+
+    # =========================================
+    # 9. Selección de contactos
+    # =========================================
+
+    selection = select_leads(
+        exclusion.eligible,
+        validation.contacts,
+        max_contacts_per_account=(
+            max_contacts_per_account
+        ),
+    )
+
+    # =========================================
+    # 10. Resolución geográfica
+    # =========================================
+
+    effective_postal_regions = build_postal_regions(
+        selection.contacts,
+        explicit_regions=postal_regions,
+    )
+
+    # =========================================
+    # 11. Generar Leads
+    # =========================================
+
+    generation = generate_leads(
+        selection,
+        config=output_config,
+        postal_regions=effective_postal_regions,
+    )
+
+    eligible_comparison_complete = (
+        _comparison_complete_for_eligible(
+            exclusion,
+            allow_unmatched=(
+                allow_unmatched_outside_campaign
+            ),
+        )
+    )
+
+    generation = _protect_incomplete_comparison(
+        generation,
+        eligible_comparison_complete,
+    )
+
+    return _Evaluation(contact_result, scored_contacts, validation, selection,
+                       effective_postal_regions, generation, eligible_comparison_complete)
+
+
 def process_campaign(
     config: CampaignConfig,
     job_title_policy: JobTitlePolicy,
@@ -251,6 +353,7 @@ def process_campaign(
     postal_regions=None,
     max_contacts_per_account=3,
     allow_unmatched_outside_campaign=False,
+    enrichment=None,
 ):
     """
     Ejecuta el pipeline completo de una campaña.
@@ -325,86 +428,28 @@ def process_campaign(
         ),
     )
 
-    # =========================================
-    # 5. Resolución de identidad de Contacts
-    # =========================================
+    def evaluate(contacts):
+        return _evaluate(contacts, identity_index, exclusion, job_title_policy,
+                         normalized["active_leads"], max_contacts_per_account,
+                         postal_regions, output_config, allow_unmatched_outside_campaign)
 
-    resolved_contacts = resolve_contacts(
-        normalized["contacts"],
-        identity_index,
-    )
+    outcome = evaluate(normalized["contacts"])
+    external_report, external_sheets, review = None, {}, None
+    if enrichment is not None:
+        from .enrichment.runner import run_optional
 
-    # =========================================
-    # 6. Procesamiento de Contacts
-    # =========================================
-
-    contact_result = process_contacts(
-        exclusion.accounts,
-        resolved_contacts,
-    )
-
-    # =========================================
-    # 7. Calificación por Job Title
-    # =========================================
-
-    scored_contacts = score_contacts(
-        contact_result.contacts,
-        job_title_policy,
-    )
-
-    # =========================================
-    # 8. Validación contra Active Leads
-    # =========================================
-
-    validation = validate_against_active_leads(
-        scored_contacts,
-        normalized["active_leads"],
-    )
-
-    # =========================================
-    # 9. Selección de contactos
-    # =========================================
-
-    selection = select_leads(
-        exclusion.eligible,
-        validation.contacts,
-        max_contacts_per_account=(
-            max_contacts_per_account
-        ),
-    )
-
-    # =========================================
-    # 10. Resolución geográfica
-    # =========================================
-
-    effective_postal_regions = build_postal_regions(
-        selection.contacts,
-        explicit_regions=postal_regions,
-    )
-
-    # =========================================
-    # 11. Generar Leads
-    # =========================================
-
-    generation = generate_leads(
-        selection,
-        config=output_config,
-        postal_regions=effective_postal_regions,
-    )
-
-    eligible_comparison_complete = (
-        _comparison_complete_for_eligible(
-            exclusion,
-            allow_unmatched=(
-                allow_unmatched_outside_campaign
-            ),
+        outcome, external_report, external_sheets, review = run_optional(
+            enrichment, config, sources["contacts"].data, outcome,
+            job_title_policy, max_contacts_per_account, evaluate, identity_index,
         )
-    )
 
-    generation = _protect_incomplete_comparison(
-        generation,
-        eligible_comparison_complete,
-    )
+    contact_result = outcome.processed
+    scored_contacts = outcome.scored
+    selection = outcome.selection
+    validation = outcome.validation
+    generation = outcome.generation
+    effective_postal_regions = outcome.regions
+    eligible_comparison_complete = outcome.complete
 
     # =========================================
     # 12. Reporte
@@ -628,6 +673,10 @@ def process_campaign(
     # 14. Exportación
     # =========================================
 
+    if external_report is not None:
+        report["enrichment"] = external_report
+        extra_sheets.update(external_sheets)
+
     output_path = write_lead_workbook(
         config.output_path,
         generation,
@@ -641,6 +690,15 @@ def process_campaign(
     report["output_path"] = str(
         output_path.resolve()
     )
+
+    if review is not None:
+        from uuid import uuid4
+        review_path = output_path.with_suffix(f".review-{uuid4().hex}.json")
+        try:
+            _write_campaign_report(review_path, review)
+            report["enrichment"]["review_path"] = str(review_path)
+        except OSError:
+            report["enrichment"]["review_error"] = "WRITE_FAILED"
 
     _write_campaign_report(
         report_path,

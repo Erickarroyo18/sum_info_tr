@@ -1,0 +1,27 @@
+{
+    "job_title_policy": "job_title_rules.json",
+    "postal_regions": null,
+    "max_contacts_per_account": 3,
+    "output_fields": {},
+    "online_enrichment": {
+        "enabled": false,
+        "provider": "gemini",
+        "model": null,
+        "target_titles": [],
+        "require_confirmation": true,
+        "require_admin_authorization": true,
+        "manual_review_required": true,
+        "allow_active_lead_alternatives": false,
+        "connect_timeout_seconds": 5,
+        "source_timeout_seconds": 10,
+        "gemini_timeout_seconds": 45,
+        "query_timeout_seconds": 90,
+        "campaign_timeout_seconds": 600,
+        "max_queries_per_campaign": 50,
+        "max_queries_per_account": 3,
+        "max_queries_per_contact": 2,
+        "max_candidates_per_account": 3,
+        "max_attempts": 3,
+        "max_concurrent_requests": 1
+    }
+}

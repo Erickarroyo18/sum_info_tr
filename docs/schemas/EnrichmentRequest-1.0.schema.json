@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prospect-cleaner:EnrichmentRequest:1.0",
+  "$defs": {
+    "Target": {
+      "additionalProperties": false,
+      "properties": {
+        "company_name": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+          "title": "Company Name",
+          "type": "string"
+        },
+        "contact_name": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Contact Name"
+        },
+        "job_title": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Job Title"
+        },
+        "country": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Country"
+        }
+      },
+      "required": [
+        "company_name",
+        "contact_name",
+        "job_title",
+        "country"
+      ],
+      "title": "Target",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "request_id": {
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+      "title": "Request Id",
+      "type": "string"
+    },
+    "query_type": {
+      "enum": [
+        "COMPLETE_CONTACT",
+        "DISCOVER_CONTACTS"
+      ],
+      "title": "Query Type",
+      "type": "string"
+    },
+    "target": {
+      "$ref": "#/$defs/Target"
+    },
+    "requested_fields": {
+      "items": {
+        "enum": [
+          "contact_name",
+          "job_title",
+          "country",
+          "email",
+          "phone"
+        ],
+        "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Requested Fields",
+      "type": "array"
+    },
+    "target_titles": {
+      "items": {
+        "maxLength": 240,
+        "minLength": 1,
+        "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Target Titles",
+      "type": "array"
+    },
+    "max_candidates": {
+      "maximum": 3,
+      "minimum": 1,
+      "title": "Max Candidates",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "request_id",
+    "query_type",
+    "target",
+    "requested_fields",
+    "max_candidates"
+  ],
+  "title": "EnrichmentRequest",
+  "type": "object"
+}

@@ -1,13 +1,15 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 
-title Prospect Cleaner - Version 1.0
+title Prospect Cleaner - Version 2.0
 
 rem No depender del directorio desde el que se invoque el BAT.
 set "RESULT=1"
 set "PAUSE_ON_EXIT=0"
 set "SETUP_ONLY=0"
 set "POLICY_FLAG="
+set "MODE_FLAG="
+set "DECISIONS="
 set "BASE_PYTHON="
 set "VENV_PYTHON=.venv\Scripts\python.exe"
 
@@ -16,6 +18,7 @@ set "PYTHONHOME="
 set "PYTHONPATH="
 set "PYTHONUTF8=1"
 set "PYTHONNOUSERSITE=1"
+set "PYTHONDONTWRITEBYTECODE=1"
 
 pushd "%~dp0" || exit /b 1
 
@@ -29,14 +32,37 @@ if /I "%~1"=="--setup-only" goto :setup_mode
 rem Una campana explicita es conservadora por defecto.
 set "CAMPAIGN=%~1"
 
-if not "%~3"=="" goto :usage_error
-if "%~2"=="" goto :check_structure
-if /I "%~2"=="--allow-unmatched-outside-campaign" goto :enable_policy
+:next_option
+shift
+if "%~1"=="" goto :check_structure
+if /I "%~1"=="--allow-unmatched-outside-campaign" goto :enable_policy
+if /I "%~1"=="--offline" goto :offline
+if /I "%~1"=="--online" goto :online
+if /I "%~1"=="--decisions" goto :decisions
 goto :usage_error
 
 :enable_policy
 set "POLICY_FLAG=--allow-unmatched-outside-campaign"
-goto :check_structure
+goto :next_option
+
+:offline
+if defined MODE_FLAG goto :usage_error
+set "MODE_FLAG=--offline"
+goto :next_option
+
+:online
+if defined MODE_FLAG goto :usage_error
+if defined DECISIONS goto :usage_error
+set "MODE_FLAG=--online"
+goto :next_option
+
+:decisions
+if "%MODE_FLAG%"=="--online" goto :usage_error
+if defined DECISIONS goto :usage_error
+if "%~2"=="" goto :usage_error
+set "DECISIONS=%~f2"
+shift
+goto :next_option
 
 :default_campaign
 rem Doble clic: campana validada en esta version.
@@ -55,6 +81,9 @@ echo ERROR: Argumentos no reconocidos.
 echo Uso:
 echo   intro.bat
 echo   intro.bat --setup-only
+echo   intro.bat "campaigns\campana_a.json" --offline
+echo   intro.bat "campaigns\campana_a.json" --online
+echo   intro.bat "campaigns\campana_a.json" --decisions "revision.json"
 echo   intro.bat "campaigns\campana_a.json" --allow-unmatched-outside-campaign
 set "RESULT=2"
 goto :finish
@@ -66,7 +95,7 @@ rem =====================================================
 :check_structure
 
 echo =====================================================
-echo            PROSPECT CLEANER - VERSION 1.0
+echo            PROSPECT CLEANER - VERSION 2.0
 echo =====================================================
 echo Proyecto: "%CD%"
 echo.
@@ -297,7 +326,9 @@ if errorlevel 1 (
     goto :finish
 )
 
-echo Entorno configurado correctamente.
+echo Entorno base configurado correctamente.
+echo El modulo opcional de Gemini requiere instalacion separada autorizada por TI.
+echo La CLI solicita confirmacion antes de cualquier consulta.
 
 if "%SETUP_ONLY%"=="1" goto :run_tests
 
@@ -310,9 +341,16 @@ echo [5/6] Procesando campana...
 echo Recomendacion: cierra LEADS.xlsx si esta abierto.
 echo.
 
-"%VENV_PYTHON%" -m prospect_cleaner.cli --campaign "%CAMPAIGN%" %POLICY_FLAG%
-
+if defined DECISIONS goto :apply_decisions
+"%VENV_PYTHON%" -m prospect_cleaner.cli --campaign "%CAMPAIGN%" %POLICY_FLAG% %MODE_FLAG%
 set "RESULT=%ERRORLEVEL%"
+goto :cli_result
+
+:apply_decisions
+"%VENV_PYTHON%" -m prospect_cleaner.cli --campaign "%CAMPAIGN%" %POLICY_FLAG% --offline --decisions "%DECISIONS%"
+set "RESULT=%ERRORLEVEL%"
+
+:cli_result
 
 if not "%RESULT%"=="0" (
     echo.
@@ -348,7 +386,7 @@ rem =====================================================
 :run_tests
 
 echo.
-echo [5/6] Ejecutando pruebas...
+echo [5/6] Ejecutando pruebas sin consultas externas de enriquecimiento...
 "%VENV_PYTHON%" -m pytest -q
 set "RESULT=%ERRORLEVEL%"
 echo [6/6] Pruebas finalizadas.

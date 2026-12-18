@@ -1,0 +1,5 @@
+# Opcional. Instalar solo en equipos autorizados para el módulo de revisión.
+google-genai==3.11.1
+httpx2==2.18.1
+phonenumberslite==9.0.45
+pydantic==2.14.4

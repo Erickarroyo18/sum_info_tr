@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prospect-cleaner:Extraction:1.0",
+  "$defs": {
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "contact_name": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+          "title": "Contact Name",
+          "type": "string"
+        },
+        "job_title": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Job Title"
+        },
+        "company_name": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+          "title": "Company Name",
+          "type": "string"
+        },
+        "channels": {
+          "items": {
+            "enum": [
+              "email",
+              "phone"
+            ],
+            "type": "string"
+          },
+          "maxItems": 2,
+          "title": "Channels",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source_id",
+        "contact_name",
+        "job_title",
+        "company_name",
+        "channels"
+      ],
+      "title": "Finding",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "outcome": {
+      "enum": [
+        "MATCH",
+        "AMBIGUOUS",
+        "CONFLICTING",
+        "NOT_FOUND",
+        "BLOCKED"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "maxItems": 3,
+      "title": "Findings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "outcome",
+    "findings"
+  ],
+  "title": "Extraction",
+  "type": "object"
+}

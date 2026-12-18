@@ -1,154 +1,79 @@
-# Prospect Cleaner
+# Prospect Cleaner 2.0
 
-## Descripción de este proyecto:
-Backend Python para limpiar listas de cuentas y excluir cuentas que tengan oportunidades abiertas. Se busca normalizar el conjunto de datos para un eficiente procesamiento de los mismos.
+Procesa campañas de cuentas, oportunidades abiertas, contactos y Active Leads. Genera un Excel con candidatos, filas listas para exportar y auditorías, además de un informe JSON. El procesamiento habitual funciona **sin Gemini, credenciales ni conexión de búsqueda**.
 
-## Arquitectura
+La extensión opcional analiza fichas profesionales previamente autorizadas por TI. Cualquier dato nuevo requiere revisión local. La búsqueda comercial en internet, Google Search Grounding, URL Context y ZoomInfo están deshabilitados. No hay un conector de descubrimiento web autorizado en esta entrega.
 
-```text
-prospect_cleaner/
-│
-│
-├── inputs/
-│   ├── LeadsWLClassicToWLEdge?CORP.xlsx
-│   └── WLClassicToWLEdgeCorp?Antes.xlsx
-├── output/
-│   └── resultado.xlsx
-│
-├── prospect_cleaner/
-│   ├── config.py       # Reglas y configuración
-│   ├── io_utils.py     # Lectura de Excel/CSV y exportación
-│   ├── detection.py    # Detección de columnas por encabezados y contenido
-│   ├── normalize.py    # Nombre visible y clave de comparación
-│   ├── cleaning.py    # Validación, deduplicación y estados
-│   ├── matching.py    # Cruce con oportunidades abiertas
-│   ├── pipeline.py    # Orquesta el proceso
-│   └── cli.py          # Ejecución por línea de comandos
-├── tests/
-│    ├── test_normalize.py
-│    └── test_matching.py
-│
-├── README.md
-│
-└── requirements.txt
+## Windows con doble clic
 
-```
+1. Coloca los archivos de tu campaña en las rutas indicadas en su manifiesto. El ejemplo [campana_a.json](campaigns/campana_a.json) espera `inputs/campana_a/datos.xlsx`. Los datos comerciales no se distribuyen aquí.
+2. Comprueba los nombres de hojas, columnas y hojas adicionales de Active Leads en el manifiesto. Revisa también [los ajustes](campaigns/campana_a.settings.json) y [la política de cargos](campaigns/job_title_rules.json).
+3. Cierra el Excel de salida y haz doble clic en **intro.bat**. El lanzador comprueba Python 3.12, prepara el entorno e instala o verifica las dependencias base. La instalación puede requerir acceso al gestor de paquetes. Al terminar abre la carpeta de resultados.
 
-```mermaid
-flowchart TD
- A[Archivo de cuentas] --> D[Lectura]
- B[Archivo de oportunidades] --> D
- C[Contactos opcionales] --> D
- D --> E[Detección de columnas]
- E --> F[Limpieza y validación]
- F --> G[Nombre limpio y clave]
- D --> H[Identificar oportunidades abiertas]
- H --> I[Claves de comparación]
- G --> J[Comparación por ID y clave exacta]
- I --> J
- J --> K[Finales / excluidas / revisión]
- K --> L[Auditoría y validación]
- L --> M[Excel de salida]
-```
+El doble clic conserva la opción histórica de permitir oportunidades externas sin coincidencia para la campaña predeterminada. Una campaña indicada por ruta aplica la comparación conservadora salvo que se pase `--allow-unmatched-outside-campaign`. Esta opción nunca concede autorización de búsqueda.
 
-## Requisitos e instalación
+Para preparar el entorno y ejecutar las pruebas sin procesar archivos de negocio, usa `intro.bat --setup-only`. Para ejecutar una campaña concreta sin enriquecimiento, usa `intro.bat "campaigns\campana_a.json" --offline`.
 
-Es necesaio tener instalada una version de Python 3.10 o superior. Para poder saber la versión de ýthon instalada, abrir una terminal en Windows en el buscador escriba lo siguiente:
-```
-cmd
-```
-Después copiar y pegar el siguente comando para dar enter:
-```bash
-python --version
-```
-ó
-```bash
-py --version
-```
-En caso de que sea ncesario instalar una versión de python distinta, utilizar el siguiente comando:
+## Terminal en macOS, Linux o Windows
+
+Desde la raíz del repositorio, con Python 3.12, crea y activa un entorno virtual.
 
 ```bash
-pip install Python 3.12
+python3.12 -m venv .venv
+source .venv/bin/activate
 ```
+
+En Windows PowerShell usa `py -3.12 -m venv .venv` y `.\.venv\Scripts\Activate.ps1`. Con el entorno activo, ejecuta
 
 ```bash
-python -m venv .venv
+python -m pip install -r requirements.txt
+python -m pip check
+python -B -m pytest tests -q -p no:cacheprovider
+python -B -m prospect_cleaner.cli --campaign campaigns/campana_a.json --offline
 ```
 
-Activación:
-- Windows PowerShell: `.venv\\Scripts\\Activate.ps1`
-- macOS/Linux: `source .venv/bin/activate`
+Las rutas de entradas y salida se resuelven desde el JSON de campaña. Se admiten XLSX, XLSM y CSV. Para CSV omite la hoja. Define las fuentes `accounts`, `opportunities`, `contacts` y `active_leads`. Solo Active Leads admite `additional_sheets`. Ajusta `opportunities_are_open_only` según el contenido real. Si es falso, proporciona la columna de etapa. Las oportunidades ambiguas o sin verificar pueden impedir la exportación de filas listas.
+
+## Resultados y revisión
+
+- **LEADS** conserva las 19 columnas comerciales e incluye filas con advertencias. Amarillo indica revisión y gris indica que falta un contacto.
+- **LEADS_READY** contiene únicamente filas que superaron las reglas locales. Revisa las auditorías de cuentas, oportunidades, contactos, Active Leads y selección antes de cargar datos en otro sistema.
+- **LEADS.report.json** registra recuentos y estados. Los nombres se derivan de `output_path`. Cada ejecución reemplaza el Excel y el informe de esa ruta. Usa una ruta propia para evitar reemplazar el informe de ejemplo ya versionado.
+
+### Análisis externo opcional
+
+TI debe revisar primero la [guía de seguridad y puesta en servicio](docs/SEGURIDAD.md). Solo en un equipo autorizado instala las dependencias adicionales con `python -m pip install -r requirements-enrichment.txt` y ejecuta `python -m pip check`. El BAT no instala esas dependencias. Sin ellas las pruebas específicas del módulo se omiten.
+
+Copia únicamente la sección `online_enrichment` de [los ajustes de ejemplo](campaigns/enrichment.example.settings.json) a `<campaña>.settings.json`. El valor inicial de `enabled` es falso. Tras obtener las autorizaciones, habilita esa preferencia y revisa los cargos objetivo. La CLI muestra el plan en la terminal. Solo **S** o **sí** confirman el lote mostrado. Enter, una negativa, Ctrl+C en el diálogo o una entrada sin terminal conservan el resultado local. Un fallo del proveedor tampoco impide exportar la campaña local.
+
+| Opción | Comportamiento |
+|---|---|
+| Sin opción | Procesamiento habitual. Si la campaña y TI habilitaron el módulo, ofrece confirmar el plan. |
+| `--offline` | Omite el análisis externo y la pregunta. |
+| `--online` | Solicita el plan. Mantiene los controles de campaña, TI, terminal, credencial y presupuesto. |
+| `--decisions archivo.json` | Revalida decisiones locales sin llamadas. Compatible con `--offline` e incompatible con `--online`. |
+
+1. Revisa **Propuestas_Enriquecimiento** por `proposal_id`. Contrasta cada valor, identidad, dominio, tipo de fuente y fecha con la ficha autorizada identificada por `source_id`. Consulta también **Auditoria_Enriquecimiento** y **Resumen_Enriquecimiento**. Solo se incluyen hojas con información disponible.
+2. Si hay propuestas con identidad corroborada, el informe identifica el archivo `*.review-<id>.json` en `enrichment.review_path`. Guarda una copia de trabajo en la carpeta protegida. Cambia solo `action` de `PENDING` a `APPROVE` o `REJECT` por candidato. No añadas datos personales. Una identidad ambigua exige corregir la fuente y obtener una nueva propuesta.
+3. Cierra el libro. Aplica las decisiones con el mismo manifiesto y la misma política de oportunidades. Sustituye la ruta de revisión en el ejemplo por la de tu copia.
 
 ```bash
-pip install -r requirements.txt
+python -B -m prospect_cleaner.cli --campaign campaigns/campana_a.json --offline --decisions revision.json
 ```
 
+En Windows también puedes usar `intro.bat "campaigns\campana_a.json" --decisions "revision.json"`. Si usaste doble clic para generar la propuesta de campana_a, añade `--allow-unmatched-outside-campaign` para conservar ese criterio.
 
-## Ejecución
+4. Comprueba las decisiones `APPROVED`, `BLOCKED`, `REJECTED` y `PENDING` y el contador `obsolete_decisions`. Cada ejecución parte de los originales. Vuelve a pasar el archivo de decisiones cuando quieras reproducir esa revisión. El sistema no edita las entradas ni utiliza como entrada el Excel de resultados.
 
-Para ejecutar esta proyecto, neceistamos indicar la ruta sobre la que se encuentra el trabajo. Para esto utilizaremos los siguientes comandos:
+## Problemas habituales
 
-```bash
-python -m prospect_cleaner.cli --accounts "data/<nombre_del_archivo>.xlsx" --opportunities "data/<nombre_del_archivo>.xlsx" --output "output/resultado.xlsx"
-```
-En este caso para este proyecto se utilizó el siguiente comando con la siguiente ruta:
+| Síntoma | Acción |
+|---|---|
+| Falta un archivo, hoja o columna | Verifica las rutas relativas, `sheet`, `header_row`, `columns` y `additional_sheets`. |
+| Excel bloqueado | Cierra el libro y comprueba los permisos de la carpeta antes de repetir. |
+| No aparece el plan | Revisa la preferencia, la instalación opcional, los objetivos elegibles, la política de TI y el estado de la comparación de oportunidades. |
+| No hay propuestas | Consulta `statuses`, `errors` y `attempts`. Cero intentos significa que el plan no inició análisis del proveedor. Una fuente inaccesible no demuestra que el contacto no exista. |
+| Falta autorización o credencial | Solicita la revisión de TI. No pegues claves en comandos ni archivos. |
+| Decisiones obsoletas | Revisa los cambios en entradas, catálogo y vigencia. Las decisiones anteriores no se aplican a otra identidad. |
 
-```bash
-python -m prospect_cleaner.cli --accounts "data/WLClassicToWLEdgeCorp_Antes.xlsx" --opportunities "data/LeadsWLClassicToWLEdge.xlsx" --output "output/resultado.xlsx"
-```
-
-Para indicar encabezados exactos si la detección es ambigua:
-
-```bash
-python -m prospect_cleaner.cli --accounts "data/WLClassicToWLEdgeCorp_Antes.xlsx" --opportunities "data/LeadsWLClassicToWLEdge.xlsx" --account-name-column "Company Name" --account-id-column "Account ID" --opportunity-account-name-column "Account Name" --opportunity-account-id-column "Account ID" --output "output/resultado.xlsx"
-```
-
-También se puede indicar `--opportunity-status-column "Stage"` para que el programa filtre estados abiertos reconocidos. Los nombres de estado deben configurarse en `CleaningConfig` dentro de `config.py`.
-
-Con el siguente comando podemos abrir el archivo que nos de como resultado desde la terminal:
-```bash
-Invoke-Item ".\output\resultado.xlsx"                                                                  
-```
-
-## Hojas de salida
-
-- `Cuentas_Finales`: cuentas no excluidas por coincidencia exacta.
-- `Excluidas`: cuentas coincidentes por ID o clave normalizada.
-- `Revision_Manual`: posibles coincidencias aproximadas; nunca se excluyen automáticamente.
-- `Coincidencias_Exactas`: motivo del cruce.
-- `Auditoria_Limpieza`: filas conservadas/eliminadas y motivo.
-- `Estados_Desconocidos`: estados no reconocidos.
-- `Resumen`: conteos.
-- `Columnas_Detectadas`: esquema elegido.
-- `Contactos_Referencia`: contactos originales, si se proporcionaron; no se filtran todavía.
-
-## Reglas y advertencias
-
-1. El ID de Salesforce es preferible al nombre.
-2. El nombre original se conserva; la clave normalizada se usa solo para comparar.
-3. Los sufijos legales de `CleaningConfig.legal_suffixes` se quitan solo de la clave. Revisa esta lista con el equipo comercial: entidades distintas pueden compartir una clave.
-4. La coma no se usa para cortar nombres automáticamente.
-5. Las coincidencias aproximadas se envían a revisión, no se eliminan.
-6. Si el archivo de oportunidades contiene una columna de estado, solo valores incluidos en `open_status_values` se consideran abiertos. Los desconocidos se reportan por separado. Sin columna de estado, el programa asume que el archivo ya contiene solo oportunidades abiertas.
-7. La detección de columnas por contenido es heurística. Si hay ambigüedad, indica el encabezado manualmente.
-8. Los contactos se incluyen como referencia hasta que se defina una regla de negocio para ellos.
-9. Ejecuta pruebas con archivos representativos y revisa el resultado antes de cargarlo a Salesforce.
-
-## Pruebas
-
-Se agregaron test para poder segurarnos de que cualquier otra cosa no vaya a fallar:
-
-```bash
-pip install pytest
-python -m pytest
-```
-
-## Ejecutar todos los test
-Ejecutamos todos los test desde la raíz del proyecto con el siguiente comando:
-```bash
-.venv\Scripts\python.exe -m pytest tests -v
-```
-en la siguiente ruta:
-```
-C:\Users\<usuairo>\Downloads\prospect_cleaner_backendFinalVersion\prospect_cleaner_backend\prospect_cleaner> 
-```
+Consulta [arquitectura](docs/ARQUITECTURA.md), [contratos JSON](docs/schemas/), [pruebas y límites de validación](docs/PRUEBAS.md) e [historial](CHANGELOG.md).

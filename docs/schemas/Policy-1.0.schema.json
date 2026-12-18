@@ -1,0 +1,351 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prospect-cleaner:Policy:1.0",
+  "$defs": {
+    "Limits": {
+      "additionalProperties": false,
+      "properties": {
+        "connect_timeout_seconds": {
+          "default": 5,
+          "maximum": 15,
+          "minimum": 1,
+          "title": "Connect Timeout Seconds",
+          "type": "integer"
+        },
+        "source_timeout_seconds": {
+          "default": 10,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Source Timeout Seconds",
+          "type": "integer"
+        },
+        "gemini_timeout_seconds": {
+          "default": 45,
+          "maximum": 90,
+          "minimum": 1,
+          "title": "Gemini Timeout Seconds",
+          "type": "integer"
+        },
+        "query_timeout_seconds": {
+          "default": 90,
+          "maximum": 180,
+          "minimum": 1,
+          "title": "Query Timeout Seconds",
+          "type": "integer"
+        },
+        "campaign_timeout_seconds": {
+          "default": 600,
+          "maximum": 1800,
+          "minimum": 1,
+          "title": "Campaign Timeout Seconds",
+          "type": "integer"
+        },
+        "max_attempts": {
+          "default": 3,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Max Attempts",
+          "type": "integer"
+        },
+        "max_queries_per_contact": {
+          "default": 2,
+          "maximum": 2,
+          "minimum": 1,
+          "title": "Max Queries Per Contact",
+          "type": "integer"
+        },
+        "max_queries_per_account": {
+          "default": 3,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Max Queries Per Account",
+          "type": "integer"
+        },
+        "max_queries_per_campaign": {
+          "default": 50,
+          "maximum": 50,
+          "minimum": 1,
+          "title": "Max Queries Per Campaign",
+          "type": "integer"
+        },
+        "max_candidates_per_account": {
+          "default": 3,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Max Candidates Per Account",
+          "type": "integer"
+        },
+        "max_concurrent_requests": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 1,
+          "title": "Max Concurrent Requests",
+          "type": "integer"
+        }
+      },
+      "title": "Limits",
+      "type": "object"
+    },
+    "Record": {
+      "additionalProperties": false,
+      "description": "Ficha curada, de una sola persona. No contiene URL ni HTML.",
+      "properties": {
+        "source_id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "domain": {
+          "maxLength": 253,
+          "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+          "title": "Domain",
+          "type": "string"
+        },
+        "company_name": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+          "title": "Company Name",
+          "type": "string"
+        },
+        "contact_name": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+          "title": "Contact Name",
+          "type": "string"
+        },
+        "country": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+          "title": "Country",
+          "type": "string"
+        },
+        "job_title": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Job Title"
+        },
+        "role_context": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+          "title": "Role Context",
+          "type": "string"
+        },
+        "verified_on": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+          "title": "Verified On",
+          "type": "string"
+        },
+        "access": {
+          "enum": [
+            "AUTHORIZED",
+            "PERSONAL_EXCLUDED",
+            "INACCESSIBLE"
+          ],
+          "title": "Access",
+          "type": "string"
+        },
+        "work_email": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Work Email"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone"
+        },
+        "phone_kind": {
+          "default": "UNKNOWN",
+          "enum": [
+            "DIRECT_WORK",
+            "SWITCHBOARD",
+            "DEPARTMENT",
+            "PRIVATE",
+            "UNKNOWN"
+          ],
+          "title": "Phone Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "domain",
+        "company_name",
+        "contact_name",
+        "country",
+        "job_title",
+        "role_context",
+        "verified_on",
+        "access"
+      ],
+      "title": "Record",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "authorized": {
+      "const": true,
+      "title": "Authorized",
+      "type": "boolean"
+    },
+    "commercial_processing_approved": {
+      "const": true,
+      "title": "Commercial Processing Approved",
+      "type": "boolean"
+    },
+    "export_approved": {
+      "const": true,
+      "title": "Export Approved",
+      "type": "boolean"
+    },
+    "campaign_id": {
+      "maxLength": 240,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+      "title": "Campaign Id",
+      "type": "string"
+    },
+    "output_directory": {
+      "maxLength": 240,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+      "title": "Output Directory",
+      "type": "string"
+    },
+    "credential_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Credential Sha256",
+      "type": "string"
+    },
+    "valid_through": {
+      "maxLength": 240,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$",
+      "title": "Valid Through",
+      "type": "string"
+    },
+    "retention_days": {
+      "maximum": 365,
+      "minimum": 1,
+      "title": "Retention Days",
+      "type": "integer"
+    },
+    "max_age_days": {
+      "maximum": 365,
+      "minimum": 1,
+      "title": "Max Age Days",
+      "type": "integer"
+    },
+    "model": {
+      "pattern": "^gemini-[a-z0-9.-]{1,60}$",
+      "title": "Model",
+      "type": "string"
+    },
+    "limits": {
+      "$ref": "#/$defs/Limits"
+    },
+    "corporate_domains": {
+      "patternProperties": {
+        "^[^\\x00-\\x1f\\x7f-\\x9f\\ufffe\\uffff]+$": {
+          "items": {
+            "maxLength": 253,
+            "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 240,
+        "minLength": 1
+      },
+      "title": "Corporate Domains",
+      "type": "object"
+    },
+    "institutional_domains": {
+      "items": {
+        "maxLength": 253,
+        "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+        "type": "string"
+      },
+      "title": "Institutional Domains",
+      "type": "array"
+    },
+    "directory_domains": {
+      "items": {
+        "maxLength": 253,
+        "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+        "type": "string"
+      },
+      "title": "Directory Domains",
+      "type": "array"
+    },
+    "records": {
+      "items": {
+        "$ref": "#/$defs/Record"
+      },
+      "maxItems": 5000,
+      "title": "Records",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "authorized",
+    "commercial_processing_approved",
+    "export_approved",
+    "campaign_id",
+    "output_directory",
+    "credential_sha256",
+    "valid_through",
+    "retention_days",
+    "max_age_days",
+    "model",
+    "limits",
+    "corporate_domains",
+    "records"
+  ],
+  "title": "Policy",
+  "type": "object"
+}
