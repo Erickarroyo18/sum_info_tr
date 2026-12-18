@@ -1,0 +1,13 @@
+{
+    "job_title_policy": "job_title_rules.json",
+    "postal_regions": null,
+    "max_contacts_per_account": 3,
+    "output_fields": {
+        "segment": "Corporate",
+        "primary_campaign_source": "",
+        "owner": "",
+        "currency_iso_code": "",
+        "source": "",
+        "description": ""
+    }
+}

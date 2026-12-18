@@ -1,0 +1,265 @@
+{
+  "campaign_id": "campana_a",
+  "executed_at": "2026-12-17T23:11:56.788844+00:00",
+  "comparison_complete": false,
+  "eligible_comparison_complete": true,
+  "allow_unmatched_outside_campaign": true,
+  "opportunities_are_open_only": true,
+  "max_contacts_per_account": 3,
+  "sources": {
+    "accounts": {
+      "path": "C:\\Users\\6141189\\Downloads\\prospectcleaner-windows-20261217-152015\\inputs\\campana_a\\datos.xlsx",
+      "sheet": "Accounts",
+      "sheets": [
+        "Accounts"
+      ],
+      "rows": 29,
+      "columns": {
+        "account_number": "SP Customer #",
+        "account_name": "SP Customer Name",
+        "account_owner": "AE #1",
+        "postal_code": "Postal Code",
+        "account_id": null
+      },
+      "sheet_details": [
+        {
+          "sheet": "Accounts",
+          "rows": 29,
+          "columns": {
+            "account_number": "SP Customer #",
+            "account_name": "SP Customer Name",
+            "account_owner": "AE #1",
+            "postal_code": "Postal Code",
+            "account_id": null
+          }
+        }
+      ]
+    },
+    "opportunities": {
+      "path": "C:\\Users\\6141189\\Downloads\\prospectcleaner-windows-20261217-152015\\inputs\\campana_a\\datos.xlsx",
+      "sheet": "Open opps",
+      "sheets": [
+        "Open opps"
+      ],
+      "rows": 360,
+      "columns": {
+        "account_name": "Account Name",
+        "opportunity_name": "Opportunity Name",
+        "account_number": null,
+        "account_id": null,
+        "owner_role": "Owner Role",
+        "opportunity_owner": "Opportunity Owner",
+        "stage": "Stage",
+        "fiscal_period": "Fiscal Period",
+        "amount": "Amount",
+        "expected_revenue": "Expected Revenue",
+        "probability": "Probability (%)",
+        "age": "Age",
+        "close_date": "Close Date",
+        "created_date": "Created Date",
+        "next_step": "Next Step",
+        "source": "Source",
+        "opportunity_type": "Type",
+        "contact_email": "Contact: Email"
+      },
+      "sheet_details": [
+        {
+          "sheet": "Open opps",
+          "rows": 360,
+          "columns": {
+            "account_name": "Account Name",
+            "opportunity_name": "Opportunity Name",
+            "account_number": null,
+            "account_id": null,
+            "owner_role": "Owner Role",
+            "opportunity_owner": "Opportunity Owner",
+            "stage": "Stage",
+            "fiscal_period": "Fiscal Period",
+            "amount": "Amount",
+            "expected_revenue": "Expected Revenue",
+            "probability": "Probability (%)",
+            "age": "Age",
+            "close_date": "Close Date",
+            "created_date": "Created Date",
+            "next_step": "Next Step",
+            "source": "Source",
+            "opportunity_type": "Type",
+            "contact_email": "Contact: Email"
+          }
+        }
+      ]
+    },
+    "contacts": {
+      "path": "C:\\Users\\6141189\\Downloads\\prospectcleaner-windows-20261217-152015\\inputs\\campana_a\\datos.xlsx",
+      "sheet": "Contacts",
+      "sheets": [
+        "Contacts"
+      ],
+      "rows": 94,
+      "columns": {
+        "contact_name": "Primary Contact",
+        "account_name": "Account Name",
+        "account_id": "Account ID",
+        "account_number": null,
+        "email": "Contact: Email",
+        "opportunity_name": "Opportunity Name",
+        "amount": "Amount",
+        "phone": "Contact: Direct Phone",
+        "job_title": "Contact: Title",
+        "country": "Country",
+        "city": "City",
+        "postal_code": "Zip/Postal Code",
+        "segment": "Frozen Market Current Year Segment L1",
+        "opportunity_owner": "Opportunity Owner",
+        "close_date": "Close Date",
+        "created_date": "Created Date",
+        "source": "Source",
+        "created_by": "Created By",
+        "stage": "Stage"
+      },
+      "sheet_details": [
+        {
+          "sheet": "Contacts",
+          "rows": 94,
+          "columns": {
+            "contact_name": "Primary Contact",
+            "account_name": "Account Name",
+            "account_id": "Account ID",
+            "account_number": null,
+            "email": "Contact: Email",
+            "opportunity_name": "Opportunity Name",
+            "amount": "Amount",
+            "phone": "Contact: Direct Phone",
+            "job_title": "Contact: Title",
+            "country": "Country",
+            "city": "City",
+            "postal_code": "Zip/Postal Code",
+            "segment": "Frozen Market Current Year Segment L1",
+            "opportunity_owner": "Opportunity Owner",
+            "close_date": "Close Date",
+            "created_date": "Created Date",
+            "source": "Source",
+            "created_by": "Created By",
+            "stage": "Stage"
+          }
+        }
+      ]
+    },
+    "active_leads": {
+      "path": "C:\\Users\\6141189\\Downloads\\prospectcleaner-windows-20261217-152015\\inputs\\campana_a\\datos.xlsx",
+      "sheet": "Active leads",
+      "sheets": [
+        "Active leads",
+        "Active leads 2"
+      ],
+      "rows": 5203,
+      "columns": {
+        "account_number": "SAP Account Number",
+        "first_name": "First Name",
+        "last_name": "Last Name",
+        "email": "Email",
+        "created_date": "Create Date",
+        "owner": "Owner",
+        "job_title": "Title",
+        "account_name": "Company / Account",
+        "source": "Source",
+        "street": "Street",
+        "rating": "Rating"
+      },
+      "sheet_details": [
+        {
+          "sheet": "Active leads",
+          "rows": 2315,
+          "columns": {
+            "account_number": "SAP Account Number",
+            "first_name": "First Name",
+            "last_name": "Last Name",
+            "email": "Email",
+            "created_date": "Create Date",
+            "owner": "Owner",
+            "job_title": "Title",
+            "account_name": "Company / Account",
+            "source": "Source",
+            "street": "Street",
+            "rating": "Rating"
+          }
+        },
+        {
+          "sheet": "Active leads 2",
+          "rows": 2888,
+          "columns": {
+            "account_number": "SAP Account Number",
+            "first_name": "First Name",
+            "last_name": "Last Name",
+            "email": "Email",
+            "created_date": "Create Date",
+            "owner": "Owner",
+            "job_title": "Title",
+            "account_name": "Company / Account",
+            "source": "Source",
+            "street": "Street",
+            "rating": "Rating"
+          }
+        }
+      ]
+    }
+  },
+  "accounts": {
+    "input": 29,
+    "eligible": 28,
+    "excluded": 0,
+    "review": 1,
+    "invalid": 0,
+    "duplicates": 0
+  },
+  "opportunities": {
+    "input": 360,
+    "unresolved": 360,
+    "statuses": {
+      "OPEN": 360
+    },
+    "unresolved_identity_statuses": {
+      "MANUAL_REVIEW": 1,
+      "UNMATCHED": 359
+    }
+  },
+  "contacts": {
+    "input": 94,
+    "statuses": {
+      "CANDIDATE": 35,
+      "DUPLICATE": 37,
+      "EXCLUDED": 1,
+      "MANUAL_REVIEW": 10,
+      "NEEDS_ENRICHMENT": 11
+    }
+  },
+  "job_titles": {
+    "FALLBACK": 35,
+    "NOT_EVALUATED": 59
+  },
+  "active_leads": {
+    "input": 5203,
+    "validation_statuses": {
+      "ACTIVE_LEAD": 23,
+      "AVAILABLE": 12,
+      "NOT_EVALUATED": 59
+    }
+  },
+  "selection": {
+    "selected": 12,
+    "review": 21,
+    "alternatives": 0,
+    "accounts_without_contacts": 12
+  },
+  "geography": {
+    "postal_regions_available": 27
+  },
+  "leads": {
+    "total_rows": 45,
+    "ready": 9,
+    "review_active_lead": 21,
+    "review_output_data": 3,
+    "needs_enrichment": 12
+  },
+  "output_path": "C:\\Users\\6141189\\Downloads\\prospectcleaner-windows-20261217-152015\\outputs\\campana_a\\LEADS.xlsx"
+}

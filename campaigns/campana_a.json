@@ -1,0 +1,87 @@
+{
+    "campaign_id": "campana_a",
+    "output_path": "../outputs/campana_a/LEADS.xlsx",
+    "opportunities_are_open_only": true,
+    "sources": {
+        "accounts": {
+            "path": "../inputs/campana_a/datos.xlsx",
+            "sheet": "Accounts",
+            "header_row": 1,
+            "columns": {
+                "account_owner": "AE #1",
+                "account_number": "SP Customer #",
+                "account_name": "SP Customer Name",
+                "postal_code": "Postal Code"
+            }
+        },
+        "opportunities": {
+            "path": "../inputs/campana_a/datos.xlsx",
+            "sheet": "Open opps",
+            "header_row": 1,
+            "columns": {
+                "owner_role": "Owner Role",
+                "opportunity_owner": "Opportunity Owner",
+                "account_name": "Account Name",
+                "opportunity_name": "Opportunity Name",
+                "stage": "Stage",
+                "fiscal_period": "Fiscal Period",
+                "amount": "Amount",
+                "expected_revenue": "Expected Revenue",
+                "probability": "Probability (%)",
+                "age": "Age",
+                "close_date": "Close Date",
+                "created_date": "Created Date",
+                "next_step": "Next Step",
+                "source": "Source",
+                "opportunity_type": "Type",
+                "contact_email": "Contact: Email"
+            }
+        },
+        "contacts": {
+            "path": "../inputs/campana_a/datos.xlsx",
+            "sheet": "Contacts",
+            "header_row": 1,
+            "columns": {
+                "contact_name": "Primary Contact",
+                "email": "Contact: Email",
+                "account_name": "Account Name",
+                "opportunity_name": "Opportunity Name",
+                "amount": "Amount",
+                "phone": "Contact: Direct Phone",
+                "job_title": "Contact: Title",
+                "country": "Country",
+                "city": "City",
+                "postal_code": "Zip/Postal Code",
+                "segment": "Frozen Market Current Year Segment L1",
+                "opportunity_owner": "Opportunity Owner",
+                "close_date": "Close Date",
+                "created_date": "Created Date",
+                "source": "Source",
+                "created_by": "Created By",
+                "account_id": "Account ID",
+                "stage": "Stage"
+            }
+        },
+        "active_leads": {
+            "path": "../inputs/campana_a/datos.xlsx",
+            "sheet": "Active leads",
+            "header_row": 1,
+            "columns": {
+                "account_number": "SAP Account Number",
+                "created_date": "Create Date",
+                "owner": "Owner",
+                "first_name": "First Name",
+                "last_name": "Last Name",
+                "job_title": "Title",
+                "account_name": "Company / Account",
+                "email": "Email",
+                "source": "Source",
+                "street": "Street",
+                "rating": "Rating"
+            },
+            "additional_sheets": [
+                "Active leads 2"
+            ]
+        }
+    }
+}

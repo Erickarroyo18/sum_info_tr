@@ -1,0 +1,6 @@
+{
+  "minimum_score": 60,
+  "allow_fallback": true,
+  "excluded_terms": [],
+  "rules": []
+}

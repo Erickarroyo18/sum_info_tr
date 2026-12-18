@@ -1,0 +1,27 @@
+{
+  "minimum_score": 60,
+  "excluded_terms": [
+    "intern"
+  ],
+  "rules": [
+    {
+      "rule_id": "it_director",
+      "score": 100,
+      "all_of": ["director"],
+      "any_of": ["IT", "Information Technology"],
+      "none_of": ["Assistant to"]
+    },
+    {
+      "rule_id": "it_manager",
+      "score": 80,
+      "all_of": ["manager"],
+      "any_of": ["IT", "Information Technology"]
+    },
+    {
+      "rule_id": "it_specialist",
+      "score": 40,
+      "all_of": ["specialist"],
+      "any_of": ["IT", "Information Technology"]
+    }
+  ]
+}
